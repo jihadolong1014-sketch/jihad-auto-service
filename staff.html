@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Staff Portal — JIHAD AUTO SERVICE</title>
+<title>Staff & Booking Portal — JIHAD AUTO SERVICE</title>
 <style>
 :root{--bg:#0f1012;--panel:#17181b;--panel2:#1e2024;--line:#2a2c31;--ink:#f2f3f5;--muted:#9aa0a8;--red:#e01e2b;--red2:#ff3b47;--green:#22c55e;--amber:#f59e0b;--blue:#3b82f6}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,Arial,sans-serif}
 body{background:var(--bg);color:var(--ink)}
-.wrap{max-width:960px;margin:0 auto;padding:28px 18px 60px}
-header{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
 .badge{width:40px;height:40px;border-radius:10px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900}
 h1{font-size:19px}
 h1 small{display:block;font-size:10px;letter-spacing:2px;color:var(--muted)}
@@ -34,14 +34,17 @@ tr:hover{background:#1b1d21}
 .actions{white-space:nowrap}
 .btn+.btn{margin-left:5px}
 .empty{color:var(--muted);font-size:13px;padding:14px 0}
-@media(max-width:700px){th:nth-child(3),td:nth-child(3){display:none}}
+.grid2{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
+#qrBox{background:#fff;display:inline-block;padding:12px;border-radius:12px}
+.bkLink{width:100%;background:var(--panel2);border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;color:var(--ink);font-size:12px;word-break:break-all}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}th:nth-child(3),td:nth-child(3){display:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <div class="badge">JA</div>
-  <h1>Staff Portal<small>JIHAD AUTO SERVICE · BOOKINGS</small></h1>
+  <h1>Staff & Booking Portal<small>JIHAD AUTO SERVICE</small></h1>
   <div class="refresh"><span id="lastSync">—</span><button class="btn" onclick="loadAll()">🔄 Refresh</button></div>
 </header>
 
@@ -52,22 +55,39 @@ tr:hover{background:#1b1d21}
   <div class="kpi"><div class="n" id="kAll">0</div><div class="l">TOTAL BOOKINGS</div></div>
 </div>
 
-<div class="card">
-  <h3>ALL BOOKINGS (LIVE FROM CLOUD)</h3>
-  <table>
-    <thead><tr><th>CUSTOMER</th><th>SERVICE</th><th>VEHICLE</th><th>SCHEDULE</th><th>STATUS</th><th class="actions">ACTIONS</th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
-  <div class="empty" id="empty">No bookings yet. Bookings from customers (QR scan → booking form) will appear here automatically.</div>
+<div class="grid2">
+  <div class="card">
+    <h3>ALL BOOKINGS (LIVE FROM CLOUD · AUTO-SYNC EVERY 30s)</h3>
+    <table>
+      <thead><tr><th>CUSTOMER</th><th>SERVICE</th><th>VEHICLE</th><th>SCHEDULE</th><th>STATUS</th><th class="actions">ACTIONS</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty">No bookings yet. Bookings from customers (QR scan → booking form) will appear here automatically.</div>
+  </div>
+  <div>
+    <div class="card">
+      <h3>📱 BOOKING QR CODE</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px">I-print o i-show sa shop — iscan ng customer para mag-book.</p>
+      <div style="text-align:center"><div id="qrBox"></div></div>
+      <input class="bkLink" id="bkLink" readonly style="margin-top:10px">
+      <button class="btn p" style="width:100%;margin-top:8px" onclick="navigator.clipboard.writeText(document.getElementById('bkLink').value).then(()=>alert('Link copied!'))">📋 Copy booking link</button>
+    </div>
+    <div class="card">
+      <h3>ℹ️ HOW IT WORKS</h3>
+      <p style="font-size:12.5px;line-height:1.7;color:var(--muted)">1️⃣ Customer scans QR or opens the booking link<br>2️⃣ Fill-out form → Confirm Booking<br>3️⃣ Booking instantly appears here + sa admin dashboard<br>4️⃣ Confirm / Complete / Cancel dito</p>
+    </div>
+  </div>
 </div>
 
-<p style="font-size:11.5px;color:var(--muted)">👤 Staff access — view bookings, confirm or complete them. Admin dashboard has full management.</p>
+<p style="font-size:11.5px;color:var(--muted)">👤 Staff access — view bookings, confirm or complete them. Bookmark this page para sa staff.</p>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script>
 const BLOB='ff808181a2289a8e01a26516600217b5';
 const API='https://api.restful-api.dev/objects/'+BLOB;
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function bkLink(){return location.href.replace('staff.html','book.html')}
 async function getCloud(){try{const r=await fetch(API+'?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();return (d&&d.data&&d.data.bookings)||[]}catch(e){return null}}
 async function putCloud(list){const body={name:'bookings',data:{bookings:list}};const r=await fetch(API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('save failed')}
 async function loadAll(){
@@ -94,6 +114,8 @@ async function setStatus(id,status){
  const list=await getCloud();if(list===null){alert('No internet connection');return}
  const b=list.find(x=>x.id===id);if(b){b.status=status;await putCloud(list)}
  loadAll()}
+document.getElementById('bkLink').value=bkLink();
+new QRCode(document.getElementById('qrBox'),{text:bkLink(),width:170,height:170,correctLevel:QRCode.CorrectLevel.M});
 loadAll();setInterval(loadAll,30000);
 </script>
 </body>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Portal — JIHAD AUTO SERVICE</title>
+<style>
+:root{--bg:#0f1012;--panel:#17181b;--panel2:#1e2024;--line:#2a2c31;--ink:#f2f3f5;--muted:#9aa0a8;--red:#e01e2b;--red2:#ff3b47;--green:#22c55e;--amber:#f59e0b;--blue:#3b82f6}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,Arial,sans-serif}
+body{background:var(--bg);color:var(--ink)}
+.wrap{max-width:960px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.badge{width:40px;height:40px;border-radius:10px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900}
+h1{font-size:19px}
+h1 small{display:block;font-size:10px;letter-spacing:2px;color:var(--muted)}
+.refresh{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi .n{font-size:23px;font-weight:800}
+.kpi .l{font-size:10px;letter-spacing:1.2px;color:var(--muted);margin-top:3px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card h3{font-size:11px;letter-spacing:1.5px;color:var(--muted);margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10px;letter-spacing:1px;color:var(--muted);text-align:left;padding:7px 9px;border-bottom:2px solid var(--line)}
+td{padding:9px;border-bottom:1px solid var(--line)}
+tr:hover{background:#1b1d21}
+.pill{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:14px;white-space:nowrap;background:#26282c;color:#c6c9ce}
+.pill.New{background:#31281c;color:var(--amber)}
+.pill.Confirmed{background:#1c2531;color:var(--blue)}
+.pill.Completed{background:#132a1e;color:var(--green)}
+.pill.Cancelled{background:#2a1c22;color:var(--red2)}
+.btn{border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:700;font-size:11.5px;padding:5px 10px;border-radius:8px;cursor:pointer}
+.btn.p{background:var(--red);border-color:var(--red);color:#fff}
+.actions{white-space:nowrap}
+.btn+.btn{margin-left:5px}
+.empty{color:var(--muted);font-size:13px;padding:14px 0}
+@media(max-width:700px){th:nth-child(3),td:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="badge">JA</div>
+  <h1>Staff Portal<small>JIHAD AUTO SERVICE · BOOKINGS</small></h1>
+  <div class="refresh"><span id="lastSync">—</span><button class="btn" onclick="loadAll()">🔄 Refresh</button></div>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><div class="n" id="kNew">0</div><div class="l">NEW</div></div>
+  <div class="kpi"><div class="n" id="kConf">0</div><div class="l">CONFIRMED</div></div>
+  <div class="kpi"><div class="n" id="kDone">0</div><div class="l">COMPLETED</div></div>
+  <div class="kpi"><div class="n" id="kAll">0</div><div class="l">TOTAL BOOKINGS</div></div>
+</div>
+
+<div class="card">
+  <h3>ALL BOOKINGS (LIVE FROM CLOUD)</h3>
+  <table>
+    <thead><tr><th>CUSTOMER</th><th>SERVICE</th><th>VEHICLE</th><th>SCHEDULE</th><th>STATUS</th><th class="actions">ACTIONS</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="empty" id="empty">No bookings yet. Bookings from customers (QR scan → booking form) will appear here automatically.</div>
+</div>
+
+<p style="font-size:11.5px;color:var(--muted)">👤 Staff access — view bookings, confirm or complete them. Admin dashboard has full management.</p>
+</div>
+
+<script>
+const BLOB='ff808181a2289a8e01a26516600217b5';
+const API='https://api.restful-api.dev/objects/'+BLOB;
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+async function getCloud(){try{const r=await fetch(API+'?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();return (d&&d.data&&d.data.bookings)||[]}catch(e){return null}}
+async function putCloud(list){const body={name:'bookings',data:{bookings:list}};const r=await fetch(API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('save failed')}
+async function loadAll(){
+ const list=await getCloud();
+ if(list===null){document.getElementById('rows').innerHTML='<tr><td colspan="6" style="color:var(--red2)">⚠️ Could not reach cloud. Check internet.</td></tr>';return}
+ document.getElementById('lastSync').textContent='Synced '+new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
+ document.getElementById('kNew').textContent=list.filter(b=>b.status==='New').length;
+ document.getElementById('kConf').textContent=list.filter(b=>b.status==='Confirmed').length;
+ document.getElementById('kDone').textContent=list.filter(b=>b.status==='Completed').length;
+ document.getElementById('kAll').textContent=list.length;
+ document.getElementById('empty').style.display=list.length?'none':'block';
+ const sorted=[...list].sort((a,b)=>(b.id||0)-(a.id||0));
+ document.getElementById('rows').innerHTML=sorted.map(b=>`
+  <tr><td><b>${esc(b.name)}</b><br><small style="color:var(--muted)">${esc(b.phone)}</small>${b.notes?'<br><small style="color:var(--muted)">📝 '+esc(b.notes)+'</small>':''}</td>
+  <td>${esc(b.service)}</td><td>${esc(b.vehicle)}</td>
+  <td>${esc(b.date)}<br><small style="color:var(--muted)">${esc(b.time)}</small></td>
+  <td><span class="pill ${b.status||'New'}">${b.status||'New'}</span></td>
+  <td class="actions">
+   <button class="btn" onclick="setStatus(${b.id},'Confirmed')">Confirm</button>
+   <button class="btn" onclick="setStatus(${b.id},'Completed')">✓ Done</button>
+   <button class="btn" onclick="setStatus(${b.id},'Cancelled')">✕</button>
+  </td></tr>`).join('')}
+async function setStatus(id,status){
+ const list=await getCloud();if(list===null){alert('No internet connection');return}
+ const b=list.find(x=>x.id===id);if(b){b.status=status;await putCloud(list)}
+ loadAll()}
+loadAll();setInterval(loadAll,30000);
+</script>
+</body>
+</html>

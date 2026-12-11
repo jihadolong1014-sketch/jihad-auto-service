@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book an Appointment — JIHAD AUTO SERVICE</title>
+<style>
+:root{--bg:#0f1012;--panel:#17181b;--panel2:#1e2024;--line:#2a2c31;--ink:#f2f3f5;--muted:#9aa0a8;--red:#e01e2b;--green:#22c55e}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,Arial,sans-serif}
+body{background:var(--bg);color:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;width:min(520px,96vw)}
+.badge{width:52px;height:52px;border-radius:13px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;margin-bottom:12px}
+h1{font-size:21px;letter-spacing:.5px}
+small{color:var(--muted);letter-spacing:2px;font-size:10px}
+label{display:block;font-size:11px;font-weight:700;letter-spacing:.5px;margin:14px 0 5px;color:var(--muted)}
+input,select,textarea{width:100%;background:var(--panel2);border:1.5px solid var(--line);border-radius:9px;padding:11px 13px;font-size:14px;font-family:inherit;color:var(--ink)}
+.btn{width:100%;margin-top:20px;background:var(--red);border:none;color:#fff;font-weight:800;font-size:15px;padding:14px;border-radius:10px;cursor:pointer}
+.btn:disabled{opacity:.5}
+.ok{text-align:center;padding:20px 0}
+.ok .tick{font-size:52px}
+.hide{display:none}
+.note{font-size:12px;color:var(--muted);margin-top:14px;text-align:center}
+.err{color:var(--red);font-size:12px;margin-top:10px;text-align:center}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="badge">JA</div>
+  <small>SOCIAL MEDIA COMMAND CENTER</small>
+  <h1>JIHAD AUTO SERVICE</h1>
+  <p style="color:var(--muted);font-size:13.5px;margin-top:6px">Book your service appointment in under a minute.</p>
+
+  <form id="frm" onsubmit="return submitBooking(event)">
+    <label>Full name</label><input id="bName" required placeholder="Juan Dela Cruz">
+    <label>Mobile number</label><input id="bPhone" required placeholder="09xx xxx xxxx">
+    <label>Vehicle (make/model/year)</label><input id="bVeh" required placeholder="e.g. Toyota Vios 2019">
+    <label>Service needed</label>
+    <select id="bSvc" required>
+      <option>Change Oil</option><option>Full Vehicle Check-up</option><option>Preventive Maintenance</option>
+      <option>Engine Check-up</option><option>Brake Inspection</option><option>Battery Inspection</option>
+      <option>Tire Inspection</option><option>General Automotive Repair</option>
+    </select>
+    <label>Preferred date</label><input id="bDate" type="date" required>
+    <label>Preferred time</label>
+    <select id="bTime" required>
+      <option>8:00 AM</option><option>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option>
+      <option>1:00 PM</option><option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option>
+    </select>
+    <label>Notes (optional)</label><textarea id="bNotes" rows="2" placeholder="Any concerns about your vehicle…"></textarea>
+    <button class="btn" id="bBtn" type="submit">📅 Confirm Booking</button>
+    <div class="err" id="bErr"></div>
+  </form>
+
+  <div class="ok hide" id="okBox">
+    <div class="tick">✅</div>
+    <h1 style="margin:10px 0 6px">Booking received!</h1>
+    <p style="color:var(--muted);font-size:13.5px" id="okMsg"></p>
+    <p class="note">Salamat sa JIHAD AUTO SERVICE! Tawagan o text namin kayo para i-confirm ang schedule.<br>📍 Cotabato City · Mon–Sat 8AM–6PM</p>
+    <button class="btn" style="background:var(--panel2);border:1.5px solid var(--line)" onclick="location.reload()">Book another appointment</button>
+  </div>
+</div>
+<script>
+const BLOB='ff808181a2289a8e01a26516600217b5';
+const API='https://api.restful-api.dev/objects/'+BLOB;
+async function cloudGet(){try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw 0;return await r.json()}catch(e){return null}}
+async function cloudPut(d){const r=await fetch(API,{method:'PUT',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)});if(!r.ok)throw new Error('save failed')}
+function today(){return new Date().toISOString().slice(0,10)}
+document.getElementById('bDate').min=today();
+async function submitBooking(ev){
+ ev.preventDefault();const err=document.getElementById('bErr');err.textContent='';
+ const btn=document.getElementById('bBtn');btn.disabled=true;btn.textContent='Sending…';
+ const b={id:Date.now(),name:v('bName'),phone:v('bPhone'),vehicle:v('bVeh'),service:v('bSvc'),date:v('bDate'),time:v('bTime'),notes:v('bNotes'),status:'New',createdAt:new Date().toISOString()};
+ try{
+  let d=await cloudGet();
+  if(!d||!d.data||!d.data.bookings)d={data:{bookings:[]}};
+  d.data.bookings.push(b);
+  await cloudPut(d);
+  localStorage.setItem('jas_myBooking',JSON.stringify(b));
+  document.getElementById('frm').classList.add('hide');
+  document.getElementById('okBox').classList.remove('hide');
+  document.getElementById('okMsg').textContent=b.service+' · '+b.date+' at '+b.time;
+ }catch(e){err.textContent='⚠️ Hindi na-send ang booking. Check your internet and try again.';btn.disabled=false;btn.textContent='📅 Confirm Booking'}
+ return false}
+function v(id){return document.getElementById(id).value.trim()}
+</script>
+</body>
+</html>

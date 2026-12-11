@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIHAD AUTO SERVICE — Social Media Management Dashboard</title>
+<style>
+:root{--bg:#0f1012;--panel:#17181b;--panel2:#1e2024;--line:#2a2c31;--ink:#f2f3f5;--muted:#9aa0a8;--red:#e01e2b;--red2:#ff3b47;--green:#22c55e;--amber:#f59e0b;--blue:#3b82f6;--purple:#a78bfa}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif}
+body{background:var(--bg);color:var(--ink)}
+.app{display:grid;grid-template-columns:240px 1fr;grid-template-rows:58px 1fr;height:100vh}
+.topbar{grid-column:1/3;display:flex;align-items:center;gap:14px;background:#0a0b0c;border-bottom:1px solid var(--line);padding:0 18px}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer}
+.logo-badge{width:34px;height:34px;border-radius:9px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;letter-spacing:.5px}
+.logo b{font-size:15px;letter-spacing:1px}.logo small{display:block;font-size:9px;letter-spacing:2.5px;color:var(--muted)}
+.cloud{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+.cloud .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.search{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-size:13px;min-width:220px}
+.search input{background:none;border:none;outline:none;color:#fff;font-size:13px;width:100%}
+.btn{border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:700;font-size:13px;padding:9px 15px;border-radius:9px;cursor:pointer}
+.btn:hover{border-color:#3a3d44}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red2)}
+.btn.ghost{background:none}
+.btn.sm{padding:6px 11px;font-size:12px}
+.sidebar{background:#121316;border-right:1px solid var(--line);padding:16px 12px;overflow-y:auto;display:flex;flex-direction:column}
+.nav-label{font-size:9.5px;letter-spacing:2px;color:#6b7078;margin:16px 10px 7px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;color:#c6c9ce;text-decoration:none;font-size:13.5px;margin-bottom:2px;cursor:pointer}
+.nav a:hover{background:#1c1e22}
+.nav a.active{background:var(--red);color:#fff;font-weight:700}
+.nav .ic{width:19px;text-align:center}
+.side-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:11px;font-size:11.5px;color:var(--muted);padding-left:10px}
+.main{padding:24px 28px;overflow-y:auto}
+.head-row{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.head-row h1{font-size:21px;font-weight:800;letter-spacing:.5px}
+.screen{display:none}.screen.active{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.kpi .n{font-size:26px;font-weight:800}
+.kpi .l{font-size:11px;letter-spacing:1.2px;color:var(--muted);margin-top:4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+.card h3{font-size:11.5px;letter-spacing:1.6px;color:var(--muted);margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:start}
+.bar{height:8px;border-radius:5px;background:#26282c;margin:6px 0;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--red)}
+.stat{font-size:13px;margin-bottom:9px;display:flex;justify-content:space-between;gap:10px}
+.pill{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;background:#26282c;color:#c6c9ce}
+.pill.planned{background:#31281c;color:var(--amber)}
+.pill.forapproval{background:#1c2531;color:var(--blue)}
+.pill.ready{background:#132a1e;color:var(--green)}
+.pill.published{background:#2a1c22;color:var(--red2)}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-size:10.5px;letter-spacing:1.2px;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:2px solid var(--line)}
+.tbl td{padding:10px;border-bottom:1px solid var(--line)}
+.tbl tbody tr:hover{background:#1b1d21}
+.cal-top{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.cal-top h2{font-size:17px;min-width:180px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.cal-head{font-size:10.5px;font-weight:800;color:var(--muted);text-align:center;padding-bottom:4px}
+.cal-day{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:88px;padding:7px;font-size:11px;cursor:pointer}
+.cal-day:hover{border-color:var(--red)}
+.cal-day .d{font-weight:800;font-size:13px}
+.cal-day.dim{opacity:.35}
+.cal-day.today{border-color:var(--red)}
+.ev{margin-top:5px;border-radius:6px;padding:3px 6px;font-weight:700;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.ev.Planned{background:#31281c;color:var(--amber)}
+.ev.ForApproval{background:#1c2531;color:var(--blue)}
+.ev.ReadytoPost{background:#132a1e;color:var(--green)}
+.ev.Published{background:#2a1c22;color:var(--red2)}
+.weekrow{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.weekcol{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px;min-height:200px;font-size:11.5px;cursor:pointer}
+.weekcol .d{font-weight:800;margin-bottom:8px}
+.idea-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.idea{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer}
+.idea:hover{border-color:var(--red)}
+.idea .cat{font-size:9.5px;letter-spacing:1.5px;color:var(--red2);font-weight:800;margin-bottom:6px}
+.idea .t{font-size:13.5px;font-weight:700;line-height:1.4}
+.idea .use{margin-top:10px;font-size:11.5px;color:var(--blue);font-weight:700}
+.cap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.cap{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.cap .cat{font-size:10px;letter-spacing:1.5px;color:var(--amber);font-weight:800;margin-bottom:6px}
+.cap p{font-size:12.8px;line-height:1.55;white-space:pre-line}
+.cap .tags{margin-top:8px;font-size:11.5px;color:var(--blue)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay.open{display:flex}
+.modal{background:#151619;border:1px solid var(--line);border-radius:16px;padding:22px;width:min(560px,94vw);max-height:88vh;overflow-y:auto}
+.modal h2{font-size:17px;margin-bottom:14px}
+.modal label{display:block;font-size:11px;font-weight:700;letter-spacing:.5px;margin:11px 0 5px;color:var(--muted)}
+.modal input,.modal select,.modal textarea{width:100%;background:#0e0f11;border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13.5px;font-family:inherit;color:var(--ink)}
+.row-end{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:11px 20px;border-radius:10px;font-size:13px;font-weight:700;display:none;z-index:60}
+.toast.show{display:block}
+canvas{width:100%;height:220px}
+@media(max-width:1000px){.grid2{grid-template-columns:1fr}}
+@media(max-width:820px){.app{grid-template-columns:64px 1fr}.side-text,.nav-label,.logo small,.cloud,.search{display:none}.main{padding:18px 14px}.cal-day{min-height:60px;font-size:9px}.ev{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="logo" onclick="go('dashboard')"><div class="logo-badge">JA</div><div><b>JIHAD AUTO SERVICE</b><small>SOCIAL MEDIA COMMAND CENTER</small></div></div>
+  <div class="search" style="margin-left:auto">🔍<input id="globalSearch" placeholder="Search content, tasks…" oninput="doSearch(this.value)"></div>
+  <div class="cloud"><span class="dot"></span> Auto-saved</div>
+  <button class="btn primary" onclick="openContentModal()">＋ New content</button>
+</header>
+
+<aside class="sidebar">
+  <div class="nav-label">MAIN</div>
+  <nav class="nav">
+    <a data-s="dashboard" class="active" onclick="go('dashboard')"><span class="ic">▦</span><span class="side-text">Dashboard</span></a>
+    <a data-s="calendar" onclick="go('calendar')"><span class="ic">🗓</span><span class="side-text">Content Calendar</span></a>
+    <a data-s="planner" onclick="go('planner')"><span class="ic">📝</span><span class="side-text">Content Planner</span></a>
+    <a data-s="ideas" onclick="go('ideas')"><span class="ic">💡</span><span class="side-text">Ideas Bank</span></a>
+    <a data-s="captions" onclick="go('captions')"><span class="ic">✍️</span><span class="side-text">Caption Generator</span></a>
+  </nav>
+  <div class="nav-label">TRACKING</div>
+  <nav class="nav">
+    <a data-s="performance" onclick="go('performance')"><span class="ic">📈</span><span class="side-text">Performance</span></a>
+    <a data-s="tasks" onclick="go('tasks')"><span class="ic">☑</span><span class="side-text">Tasks</span></a>
+    <a data-s="library" onclick="go('library')"><span class="ic">🗂</span><span class="side-text">Library</span></a>
+  </nav>
+  <div class="nav-label">STRATEGY</div>
+  <nav class="nav">
+    <a data-s="strategy" onclick="go('strategy')"><span class="ic">🎯</span><span class="side-text">Monthly Strategy</span></a>
+    <a data-s="settings" onclick="go('settings')"><span class="ic">⚙</span><span class="side-text">Settings</span></a>
+  </nav>
+  <div class="side-foot">📅 <span id="todayLabel"></span></div>
+</aside>
+
+<main class="main">
+  <section class="screen active" id="s-dashboard">
+    <div class="head-row"><h1>DASHBOARD</h1><span style="color:var(--muted);font-size:13px" id="dashDate"></span>
+      <div style="margin-left:auto;display:flex;gap:9px;flex-wrap:wrap">
+        <button class="btn primary" onclick="openContentModal()">＋ Plan content</button>
+        <button class="btn" onclick="openTaskModal()">New task</button>
+        <button class="btn" onclick="go('captions')">Generate caption</button>
+      </div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div>
+        <div class="card"><h3>UPCOMING CONTENT</h3><div id="upcomingList"></div></div>
+        <div class="card"><h3>RECENT PERFORMANCE</h3><div id="perfMini"></div></div>
+      </div>
+      <div>
+        <div class="card"><h3>MONTHLY PROGRESS</h3><div id="progBox"></div></div>
+        <div class="card"><h3>QUICK ACTIONS</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <button class="btn" onclick="go('calendar')">🗓 Calendar</button>
+            <button class="btn" onclick="go('ideas')">💡 Ideas</button>
+            <button class="btn" onclick="go('captions')">✍️ Captions</button>
+            <button class="btn" onclick="go('tasks')">☑ Tasks</button>
+            <button class="btn" onclick="go('performance')">📈 Analytics</button>
+            <button class="btn" onclick="go('strategy')">🎯 Strategy</button>
+          </div>
+        </div>
+        <div class="card"><h3>NEEDS ATTENTION</h3><div id="attention"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-calendar">
+    <div class="head-row"><h1>CONTENT CALENDAR</h1>
+      <div class="cal-top" style="margin:0;margin-left:auto">
+        <button class="btn sm" onclick="calShift(-1)">◀</button><h2 id="calTitle"></h2><button class="btn sm" onclick="calShift(1)">▶</button>
+        <button class="btn sm" id="viewMonth" onclick="setView('month')">Month</button><button class="btn sm" id="viewWeek" onclick="setView('week')">Week</button>
+      </div>
+    </div>
+    <div class="card"><div id="calWrap"></div></div>
+    <div class="card" style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px">
+      <b style="letter-spacing:1px;color:var(--muted)">LEGEND:</b>
+      <span class="pill planned">Planned</span><span class="pill forapproval">For Approval</span><span class="pill ready">Ready to Post</span><span class="pill published">Published</span>
+    </div>
+  </section>
+
+  <section class="screen" id="s-planner">
+    <div class="head-row"><h1>CONTENT PLANNER</h1>
+      <select id="fltStatus" style="margin-left:auto;background:var(--panel2);border:1.5px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 12px" onchange="renderPlanner()">
+        <option value="">All statuses</option><option>Planned</option><option>For Approval</option><option>Ready to Post</option><option>Published</option></select>
+      <select id="fltPillar" style="background:var(--panel2);border:1.5px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 12px" onchange="renderPlanner()">
+        <option value="">All pillars</option></select>
+      <button class="btn primary" onclick="openContentModal()">＋ Add content</button>
+    </div>
+    <div class="card"><table class="tbl" id="plannerTbl"><thead><tr><th>TITLE</th><th>PILLAR</th><th>TYPE</th><th>PLATFORM</th><th>SCHEDULE</th><th>STATUS</th><th style="text-align:right">ACTIONS</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="screen" id="s-ideas">
+    <div class="head-row"><h1>CONTENT IDEAS BANK</h1><span style="color:var(--muted);font-size:13px">32 ready-to-use ideas · click "Use" to schedule</span></div>
+    <div class="idea-grid" id="ideaGrid"></div>
+  </section>
+
+  <section class="screen" id="s-captions">
+    <div class="head-row"><h1>CAPTION GENERATOR</h1>
+      <select id="capFilter" style="margin-left:auto;background:var(--panel2);border:1.5px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 12px" onchange="renderCaptions()">
+        <option value="">All styles</option><option>Taglish</option><option>Filipino</option><option>English</option><option>Promotional</option><option>Educational</option><option>Engaging</option></select>
+    </div>
+    <div class="card"><h3>SERVICE (OPTIONAL — PERSONALIZES CAPTIONS)</h3>
+      <select id="capService" style="background:var(--panel2);border:1.5px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 12px;width:100%;max-width:340px" onchange="renderCaptions()">
+        <option value="">Any service</option><option>Change Oil</option><option>Full Vehicle Check-up</option><option>Preventive Maintenance</option><option>Engine Check-up</option><option>Brake Inspection</option><option>Battery Inspection</option><option>Tire Inspection</option><option>General Automotive Repair</option></select>
+    </div>
+    <div class="cap-grid" id="capGrid"></div>
+  </section>
+
+  <section class="screen" id="s-performance">
+    <div class="head-row"><h1>CONTENT PERFORMANCE TRACKER</h1><button class="btn primary" style="margin-left:auto" onclick="openPerfModal()">＋ Record performance</button></div>
+    <div class="kpis" id="perfKpis"></div>
+    <div class="grid2">
+      <div class="card"><h3>REACH & ENGAGEMENT (PER POST)</h3><canvas id="chartPerf"></canvas></div>
+      <div class="card"><h3>BEST PERFORMING CONTENT</h3><div id="bestList"></div></div>
+    </div>
+    <div class="card"><h3>RECORDED POSTS</h3><table class="tbl" id="perfTbl"><thead><tr><th>CONTENT</th><th>DATE</th><th>REACH</th><th>IMPRESSIONS</th><th>LIKES</th><th>COMMENTS</th><th>SHARES</th><th>ENG. %</th><th style="text-align:right">ACTIONS</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="screen" id="s-tasks">
+    <div class="head-row"><h1>TASK MANAGEMENT</h1><button class="btn primary" style="margin-left:auto" onclick="openTaskModal()">＋ New task</button></div>
+    <div class="kpis" id="taskKpis"></div>
+    <div class="card"><table class="tbl" id="taskTbl"><thead><tr><th></th><th>TASK</th><th>DEADLINE</th><th>STATUS</th><th style="text-align:right">ACTIONS</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="screen" id="s-library">
+    <div class="head-row"><h1>CONTENT LIBRARY</h1><button class="btn primary" style="margin-left:auto" onclick="openLibModal()">＋ Add asset</button></div>
+    <div class="card"><table class="tbl" id="libTbl"><thead><tr><th>ASSET</th><th>CATEGORY</th><th>NOTES</th><th>DATE ADDED</th><th style="text-align:right">ACTIONS</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="screen" id="s-strategy">
+    <div class="head-row"><h1>MONTHLY CONTENT STRATEGY</h1><span style="color:var(--muted);font-size:13px" id="stratMonth"></span></div>
+    <div class="grid2">
+      <div>
+        <div class="card"><h3>MONTHLY GOALS</h3><textarea id="stGoals" rows="4" style="width:100%;background:var(--panel2);border:1.5px solid var(--line);border-radius:8px;padding:10px;color:var(--ink);font-family:inherit" oninput="saveStrategy()"></textarea></div>
+        <div class="card"><h3>WEEKLY THEMES</h3>
+          <div id="weeklyThemes"></div>
+          <div style="display:flex;gap:8px;margin-top:10px"><input id="wtNew" placeholder="Week theme…" style="flex:1;background:var(--panel2);border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;color:var(--ink)"><button class="btn" onclick="addTheme()">Add</button></div>
+        </div>
+        <div class="card"><h3>PROMOTIONAL CAMPAIGNS & ANNOUNCEMENTS</h3><textarea id="stCampaigns" rows="4" style="width:100%;background:var(--panel2);border:1.5px solid var(--line);border-radius:8px;padding:10px;color:var(--ink);font-family:inherit" oninput="saveStrategy()"></textarea></div>
+      </div>
+      <div>
+        <div class="card"><h3>CONTENT PILLARS (TARGET MIX)</h3><div id="pillarMix"></div></div>
+        <div class="card"><h3>MONTHLY PERFORMANCE REVIEW</h3><textarea id="stReview" rows="5" style="width:100%;background:var(--panel2);border:1.5px solid var(--line);border-radius:8px;padding:10px;color:var(--ink);font-family:inherit" oninput="saveStrategy()"></textarea></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-settings">
+    <div class="head-row"><h1>SETTINGS</h1></div>
+    <div class="card"><h3>BRAND</h3>
+      <label>Business name</label><input id="setName" style="background:var(--panel2);border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;color:var(--ink);width:100%;max-width:360px" oninput="saveSettings()">
+      <label>Tagline</label><input id="setTag" style="background:var(--panel2);border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;color:var(--ink);width:100%;max-width:360px" oninput="saveSettings()">
+      <label>Location / contact line (used in CTAs)</label><input id="setLoc" style="background:var(--panel2);border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;color:var(--ink);width:100%;max-width:360px" oninput="saveSettings()">
+    </div>
+    <div class="card"><h3>DATA</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">All data is auto-saved in this browser (localStorage). Export a backup regularly — clearing browser data will erase it.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" onclick="exportData()">⬇ Export backup (JSON)</button>
+        <button class="btn" onclick="document.getElementById('impFile').click()">⬆ Import backup</button>
+        <input type="file" id="impFile" accept=".json" style="display:none" onchange="importData(event)">
+        <button class="btn" style="border-color:var(--red);color:var(--red2)" onclick="resetData()">Reset all data</button>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+
+<div class="overlay" id="m-content" onclick="if(event.target===this)closeM('content')"><div class="modal">
+  <h2 id="cmTitle">＋ New content</h2>
+  <label>Title</label><input id="cTitle" placeholder="e.g. Change Oil Promo — Friday">
+  <label>Content pillar</label><select id="cPillar"></select>
+  <label>Type</label><select id="cType"><option>Photo</option><option>Carousel</option><option>Reel</option><option>Video</option><option>Story</option></select>
+  <label>Platform</label><div id="cPlat" style="display:flex;gap:14px;font-size:13px;padding:4px 0"></div>
+  <label>Scheduled date & time</label><input id="cWhen" type="datetime-local">
+  <label>Caption</label><textarea id="cCap" rows="3" placeholder="Write or paste a caption…"></textarea>
+  <label>Hashtags</label><input id="cTags" placeholder="#ChangeOil #CotabatoAuto">
+  <label>Creative direction / visual idea</label><textarea id="cDir" rows="2" placeholder="e.g. Hero shot of technician pouring oil, red overlay…"></textarea>
+  <label>Call to action (CTA)</label><input id="cCta" placeholder="e.g. DM us to book your slot!">
+  <label>Status</label><select id="cStatus"><option>Planned</option><option>For Approval</option><option>Ready to Post</option><option>Published</option></select>
+  <label>Notes</label><textarea id="cNotes" rows="2"></textarea>
+  <div class="row-end"><button class="btn" onclick="closeM('content')">Cancel</button><button class="btn primary" onclick="saveContent()">Save</button></div>
+</div></div>
+
+<div class="overlay" id="m-task" onclick="if(event.target===this)closeM('task')"><div class="modal">
+  <h2 id="tmTitle">＋ New task</h2>
+  <label>Task</label><input id="tTitle" placeholder="e.g. Shoot brake inspection video">
+  <label>Deadline</label><input id="tDue" type="date">
+  <label>Status</label><select id="tStatus"><option>To Do</option><option>In Progress</option><option>Done</option></select>
+  <div class="row-end"><button class="btn" onclick="closeM('task')">Cancel</button><button class="btn primary" onclick="saveTask()">Save</button></div>
+</div></div>
+
+<div class="overlay" id="m-perf" onclick="if(event.target===this)closeM('perf')"><div class="modal">
+  <h2>＋ Record performance</h2>
+  <label>Content title</label><input id="pTitle" placeholder="Which post?">
+  <label>Date posted</label><input id="pDate" type="date">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div><label>Reach</label><input id="pReach" type="number" min="0"></div>
+    <div><label>Impressions</label><input id="pImp" type="number" min="0"></div>
+    <div><label>Likes</label><input id="pLikes" type="number" min="0"></div>
+    <div><label>Comments</label><input id="pComm" type="number" min="0"></div>
+    <div><label>Shares</label><input id="pShares" type="number" min="0"></div>
+  </div>
+  <div class="row-end"><button class="btn" onclick="closeM('perf')">Cancel</button><button class="btn primary" onclick="savePerf()">Save</button></div>
+</div></div>
+
+<div class="overlay" id="m-lib" onclick="if(event.target===this)closeM('lib')"><div class="modal">
+  <h2>＋ Add library asset</h2>
+  <label>Asset name</label><input id="lName" placeholder="e.g. Logo pack, pubmat PSD, reel footage">
+  <label>Category</label><select id="lCat"><option>Photo</option><option>Video / Reel</option><option>Graphic template</option><option>Logo / Brand</option><option>Document</option><option>Other</option></select>
+  <label>Notes</label><input id="lNotes" placeholder="e.g. Final approved version">
+  <div class="row-end"><button class="btn" onclick="closeM('lib')">Cancel</button><button class="btn primary" onclick="saveLib()">Save</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<script>
+const KEY='jas_dashboard_v1';
+const PILLARS=['Educational','Promotional','Automotive Tips','Service Highlights','Customer Testimonials','Behind the Scenes','Engagement','Seasonal'];
+const SERVICES=['Change Oil','Full Vehicle Check-up','Preventive Maintenance','Engine Check-up','Brake Inspection','Battery Inspection','Tire Inspection','General Automotive Repair'];
+const DEFAULTS={contents:[],tasks:[
+ {id:1,title:'Shoot change oil video for reel',due:isoDays(2),status:'To Do'},
+ {id:2,title:'Edit soft opening reel',due:isoDays(3),status:'In Progress'},
+ {id:3,title:'Create pubmat: Full Vehicle Check-up',due:isoDays(1),status:'To Do'},
+ {id:4,title:'Write captions for launch week',due:isoDays(2),status:'To Do'},
+ {id:5,title:'Get approval on Jumu\'ah pubmat',due:isoDays(1),status:'In Progress'}],
+ lib:[{id:1,name:'JIHAD AUTO SERVICE logo pack',cat:'Logo / Brand',notes:'Primary + white version',date:today()},
+      {id:2,name:'Change Oil pubmat template (PSD)',cat:'Graphic template',notes:'Editable in Canva/PS',date:today()}],
+ perf:[],strategy:{goals:'- Publish 12 posts this month\n- Grow page reach by 20%\n- Book 15 appointments from FB/IG',
+   themes:['Tip Tuesday','Service Spotlight','Testimonial Thursday','Behind-the-scenes','Weekend Promo'],campaigns:'- Soft opening promo bundle\n- Change oil package discount\n- Referral reward post',review:''},
+ settings:{name:'JIHAD AUTO SERVICE',tag:'SOCIAL MEDIA COMMAND CENTER',loc:'Cotabato City · (064) 000-0000'}};
+function isoDays(n){const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function today(){return new Date().toISOString().slice(0,10)}
+let DB=load();
+function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.contents)return Object.assign(structuredClone(DEFAULTS),raw)}catch(e){}return structuredClone(DEFAULTS)}
+function save(){localStorage.setItem(KEY,JSON.stringify(DB));setSaved()}
+let saveT;function setSaved(){const c=document.querySelector('.cloud .dot');c.style.background='#f59e0b';clearTimeout(saveT);saveT=setTimeout(()=>c.style.background='#22c55e',600)}
+function uid(){return Date.now()+Math.floor(Math.random()*999)}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+if(!DB.seeded){DB.seeded=true;
+ DB.contents.push({id:uid(),title:'Change Oil Package Promo',pillar:'Promotional',type:'Photo',plat:['Facebook'],when:isoDays(1)+'T10:00',cap:'Grabe ang init ng road! Kung ganito ka-buhat ang sasakyan mo, kailangan na ng change oil. 🛢️🔥',tags:'#ChangeOil #AutoTips #CotabatoCity',dir:'Red overlay, bold price tag, technician pouring oil',cta:'PM us to book your slot!',status:'Planned',notes:''});
+ DB.contents.push({id:uid(),title:'Top 5 Engine Check-up Signs',pillar:'Educational',type:'Carousel',plat:['Facebook','Instagram'],when:isoDays(2)+'T15:00',cap:'Mga senyales na kailangan na ng engine check-up — save this! ✅',tags:'#EngineCheckup #CarCare',dir:'5-slide carousel, numbered cards',cta:'Save & share this post',status:'For Approval',notes:''});
+ DB.contents.push({id:uid(),title:'Customer Story: Break Fix in 1 Hour',pillar:'Customer Testimonials',type:'Reel',plat:['Facebook','TikTok'],when:isoDays(4)+'T18:00',cap:'From tow truck to test drive in one hour. Salamat sa trust! 🙏',tags:'#CustomerStory #AutoRepair',dir:'Before/after clips, customer quote overlay',cta:'Book your inspection today',status:'Ready to Post',notes:''});
+ save()}
+
+function go(name){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('s-'+name)?.classList.add('active');
+ document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('active',a.dataset.s===name));window.scrollTo(0,0);
+ if(name==='calendar')renderCalendar();if(name==='planner')renderPlanner();if(name==='ideas')renderIdeas();if(name==='captions')renderCaptions();
+ if(name==='performance')renderPerf();if(name==='tasks')renderTasks();if(name==='library')renderLib();if(name==='strategy')renderStrategy();if(name==='dashboard')renderDash()}
+function openM(id){document.getElementById('m-'+id).classList.add('open')}
+function closeM(id){document.getElementById('m-'+id).classList.remove('open')}
+
+let editId=null,curDate=null;
+function openContentModal(id,dateStr){
+ editId=id||null;curDate=dateStr||null;
+ document.getElementById('cmTitle').textContent=id?'✏️ Edit content':'＋ New content';
+ const c=id?DB.contents.find(x=>x.id===id):null;
+ document.getElementById('cTitle').value=c?c.title:'';
+ fillSelect('cPillar',PILLARS,c?c.pillar:'Educational');
+ document.getElementById('cType').value=c?c.type:'Photo';
+ renderPlatChecks(c?c.plat:['Facebook']);
+ document.getElementById('cWhen').value=c?c.when:(dateStr?dateStr+'T10:00':'');
+ document.getElementById('cCap').value=c?c.cap:'';document.getElementById('cTags').value=c?c.tags:'';
+ document.getElementById('cDir').value=c?c.dir:'';document.getElementById('cCta').value=c?c.cta:'';
+ document.getElementById('cStatus').value=c?c.status:'Planned';document.getElementById('cNotes').value=c?c.notes:'';
+ openM('content')}
+function fillSelect(id,arr,sel){const s=document.getElementById(id);s.innerHTML=arr.map(x=>`<option${x===sel?' selected':''}>${x}</option>`).join('')}
+function renderPlatChecks(sel){const plats=['Facebook','Instagram','TikTok'];document.getElementById('cPlat').innerHTML=plats.map(p=>`<label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" value="${p}" ${sel&&sel.includes(p)?'checked':''}>${p}</label>`).join('')}
+function saveContent(){
+ const title=document.getElementById('cTitle').value.trim()||'Untitled content';
+ const plat=[...document.querySelectorAll('#cPlat input:checked')].map(i=>i.value);
+ const obj={id:editId||uid(),title,pillar:document.getElementById('cPillar').value,type:document.getElementById('cType').value,plat,
+  when:document.getElementById('cWhen').value, cap:document.getElementById('cCap').value,tags:document.getElementById('cTags').value,
+  dir:document.getElementById('cDir').value,cta:document.getElementById('cCta').value,status:document.getElementById('cStatus').value,notes:document.getElementById('cNotes').value};
+ if(!obj.when){toast('Please set a schedule date/time');return}
+ if(editId){DB.contents=DB.contents.map(x=>x.id===editId?obj:x);toast('Content updated ✓')}else{DB.contents.push(obj);toast('Content added to plan ✓')}
+ save();closeM('content');renderAll()}
+function delContent(id){if(confirm('Delete this content entry?')){DB.contents=DB.contents.filter(x=>x.id!==id);save();toast('Deleted');renderAll()}}
+function dupContent(id){const c=DB.contents.find(x=>x.id===id);const n=structuredClone(c);n.id=uid();n.title=c.title+' (copy)';n.status='Planned';DB.contents.push(n);save();toast('Duplicated ✓');renderAll()}
+function cycleStatus(id){const c=DB.contents.find(x=>x.id===id);const order=['Planned','For Approval','Ready to Post','Published'];c.status=order[(order.indexOf(c.status)+1)%4];save();toast('Status → '+c.status);renderAll()}
+
+function renderDash(){
+ const now=new Date();document.getElementById('dashDate').textContent=now.toLocaleDateString('en-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' · PHT';
+ const total=DB.contents.length,pub=DB.contents.filter(c=>c.status==='Published').length,pend=DB.contents.filter(c=>c.status==='For Approval').length;
+ const up=DB.contents.filter(c=>c.status!=='Published'&&c.when>=new Date().toISOString().slice(0,10)).length;
+ const monthPrefix=new Date().toISOString().slice(0,7);
+ const goalN=Math.max(DB.contents.filter(c=>c.when&&c.when.startsWith(monthPrefix)).length,12);
+ document.getElementById('kpis').innerHTML=[kpi(total,'TOTAL PLANNED POSTS',''),kpi(pub,'PUBLISHED','var(--green)'),kpi(up,'UPCOMING','var(--blue)'),kpi(pend,'PENDING APPROVAL','var(--amber)')].join('');
+ document.getElementById('progBox').innerHTML=`
+  <div class="stat"><span>Published this month</span><b>${pub} / ${goalN} goal</b></div><div class="bar"><i style="width:${Math.min(100,pub/goalN*100)}%"></i></div>
+  <div class="stat"><span>In pipeline</span><b>${total-pub} posts</b></div><div class="bar"><i style="width:${total?Math.min(100,(total-pub)/goalN*100):0}%;background:#3b82f6"></i></div>
+  <div class="stat"><span>Tasks done</span><b>${DB.tasks.filter(t=>t.status==='Done').length} / ${DB.tasks.length}</b></div><div class="bar"><i style="width:${DB.tasks.length?DB.tasks.filter(t=>t.status==='Done').length/DB.tasks.length*100:0}%;background:#22c55e"></i></div>`;
+ const sorted=[...DB.contents].filter(c=>c.when).sort((a,b)=>a.when.localeCompare(b.when));
+ document.getElementById('upcomingList').innerHTML=sorted.length?sorted.slice(0,6).map(c=>`
+  <div class="stat" style="cursor:pointer;border-bottom:1px solid var(--line);padding:9px 0" onclick="openContentModal(${c.id})"><span><span class="pill ${c.status.replace(/ /g,'')}">${c.type}</span> <b>${esc(c.title)}</b><br><small style="color:var(--muted)">${fmtWhen(c.when)} · ${c.plat.join(', ')}</small></span><span class="pill ${c.status.replace(/ /g,'')}">${c.status}</span></div>`).join(''):'<p style="color:var(--muted);font-size:13px">No content yet — click "Plan content".</p>';
+ document.getElementById('perfMini').innerHTML=DB.perf.length?[...DB.perf].sort((a,b)=>b.reach-a.reach).slice(0,4).map(p=>`<div class="stat"><span>${esc(p.title)}</span><b>${p.reach.toLocaleString()} reach</b></div>`).join(''):'<p style="color:var(--muted);font-size:13px">No performance records yet.</p>';
+ document.getElementById('attention').innerHTML=`
+  <div class="stat" style="cursor:pointer" onclick="go('planner')"><span>🔴 Pending approvals</span><b>${pend}</b></div>
+  <div class="stat" style="cursor:pointer" onclick="go('tasks')"><span>☑ Open tasks</span><b>${DB.tasks.filter(t=>t.status!=='Done').length}</b></div>
+  <div class="stat" style="cursor:pointer" onclick="go('performance')"><span>📈 Posts to record</span><b>${DB.contents.filter(c=>c.status==='Published'&&!DB.perf.some(p=>p.title===c.title)).length}</b></div>`;
+}
+function kpi(n,l,c){return `<div class="kpi"><div class="n" style="${c?'color:'+c:''}">${n}</div><div class="l">${l}</div></div>`}
+function fmtWhen(w){const d=new Date(w);return isNaN(d)?w:d.toLocaleDateString('en-PH',{month:'short',day:'numeric'})+' · '+d.toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'})}
+
+let calY=new Date().getFullYear(),calM=new Date().getMonth(),calView='month',weekStart=mondayOf(new Date());
+function mondayOf(d){const x=new Date(d);const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x}
+function calShift(n){if(calView==='week'){weekStart=new Date(weekStart);weekStart.setDate(weekStart.getDate()+7*n)}else{calM+=n;if(calM>11){calM=0;calY++}if(calM<0){calM=11;calY--}}renderCalendar()}
+function setView(v){calView=v;renderCalendar()}
+function renderCalendar(){
+ document.getElementById('viewMonth').style.borderColor=calView==='month'?'var(--red)':'var(--line)';
+ document.getElementById('viewWeek').style.borderColor=calView==='week'?'var(--red)':'var(--line)';
+ const wrap=document.getElementById('calWrap');
+ const byDay={};DB.contents.forEach(c=>{if(c.when){const k=c.when.slice(0,10);(byDay[k]=byDay[k]||[]).push(c)}});
+ const todayS=today();
+ if(calView==='month'){
+  document.getElementById('calTitle').textContent=new Date(calY,calM).toLocaleDateString('en-PH',{month:'long',year:'numeric'});
+  const first=new Date(calY,calM,1).getDay(),days=new Date(calY,calM+1,0).getDate();
+  let h='<div class="cal">'+['SUN','MON','TUE','WED','THU','FRI','SAT'].map(d=>`<div class="cal-head">${d}</div>`).join('');
+  for(let i=0;i<first;i++)h+='<div class="cal-day dim"></div>';
+  for(let d=1;d<=days;d++){
+   const k=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+   const evs=byDay[k]||[];
+   h+=`<div class="cal-day${k===todayS?' today':''}" onclick="openContentModal(null,'${k}')"><div class="d">${d}</div>`+
+    evs.slice(0,2).map(e=>`<div class="ev ${e.status.replace(/ /g,'')}" onclick="event.stopPropagation();openContentModal(${e.id})">${esc(e.title)}</div>`).join('')+
+    (evs.length>2?`<div style="margin-top:4px;color:var(--muted)">+${evs.length-2} more</div>`:'')+`</div>`;
+  }
+  h+='</div>';wrap.innerHTML=h;
+ }else{
+  const titles=['MON','TUE','WED','THU','FRI','SAT','SUN'];
+  let h='<div class="weekrow">';
+  for(let i=0;i<7;i++){const d=new Date(weekStart);d.setDate(d.getDate()+i);const k=d.toISOString().slice(0,10);const evs=(byDay[k]||[]).sort((a,b)=>a.when.localeCompare(b.when));
+   h+=`<div class="weekcol" onclick="openContentModal(null,'${k}')"><div class="d">${titles[i]} ${d.getDate()}${k===todayS?' •':''}</div>`+evs.map(e=>`<div class="ev ${e.status.replace(/ /g,'')}" style="white-space:normal;margin-bottom:5px" onclick="event.stopPropagation();openContentModal(${e.id})">${esc(e.title)}<br><small>${new Date(e.when).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'})}</small></div>`).join('')+'</div>'}
+  h+='</div><div style="margin-top:10px;display:flex;gap:8px"><button class="btn sm" onclick="calShift(-1)">◀ Prev week</button><button class="btn sm" onclick="weekStart=mondayOf(new Date());renderCalendar()">This week</button><button class="btn sm" onclick="calShift(1)">Next week ▶</button></div>';
+  wrap.innerHTML=h;
+ }
+}
+
+function renderPlanner(){
+ const fP=document.getElementById('fltPillar');if(fP.options.length<=1)fP.innerHTML='<option value="">All pillars</option>'+PILLARS.map(p=>`<option>${p}</option>`).join('');
+ const st=document.getElementById('fltStatus').value,pi=fP.value;
+ const rows=DB.contents.filter(c=>(!st||c.status===st)&&(!pi||c.pillar===pi)).sort((a,b)=>(b.when||'').localeCompare(a.when||''));
+ document.querySelector('#plannerTbl tbody').innerHTML=rows.length?rows.map(c=>`
+  <tr><td><b>${esc(c.title)}</b><br><small style="color:var(--muted)">${esc((c.cap||'').slice(0,50))}…</small></td>
+  <td>${c.pillar}</td><td>${c.type}</td><td>${c.plat.join(', ')}</td><td>${fmtWhen(c.when)}</td>
+  <td><span class="pill ${c.status.replace(/ /g,'')}">${c.status}</span></td>
+  <td style="text-align:right;white-space:nowrap">
+   <button class="btn sm" onclick="cycleStatus(${c.id})" title="Advance status">⏭</button>
+   <button class="btn sm" onclick="dupContent(${c.id})" title="Duplicate">⧉</button>
+   <button class="btn sm" onclick="openContentModal(${c.id})" title="Edit">✏️</button>
+   <button class="btn sm" onclick="delContent(${c.id})" title="Delete">🗑</button></td></tr>`).join('')
+  :'<tr><td colspan="7" style="color:var(--muted)">No entries. Click "Add content".</td></tr>';
+}
+
+const IDEAS=[
+ ['Educational','What does a full vehicle check-up include? Carousel'],
+ ['Educational','How often should you change oil? (km/months guide)'],
+ ['Educational','Engine check-up: what we inspect step by step'],
+ ['Educational','Brake pads vs brake discs — what\'s the difference?'],
+ ['Educational','How to read your battery health indicator'],
+ ['Educational','Tire pressure: why it matters for fuel savings'],
+ ['Educational','What happens during preventive maintenance?'],
+ ['Educational','5 dashboard warning lights and what they mean'],
+ ['Promotional','Change oil package — limited-time discount'],
+ ['Promotional','Bundle deal: Check-up + Brake inspection'],
+ ['Promotional','"Buy 3 oil changes, get 1 free" loyalty card'],
+ ['Promotional','Soft opening / grand launch announcement'],
+ ['Promotional','Free battery check promo weekend'],
+ ['Automotive Tips','3 signs your brake pads are worn out'],
+ ['Automotive Tips','How to check your oil level in 1 minute'],
+ ['Automotive Tips','Why your battery dies in rainy season'],
+ ['Automotive Tips','Tire rotation: when and why'],
+ ['Automotive Tips','Fuel-saving habits every driver should know'],
+ ['Service Highlights','Spotlight: Engine diagnostics with scanner'],
+ ['Service Highlights','Meet our brake inspection process (60-sec video)'],
+ ['Service Highlights','Before/after: full detailing transformation'],
+ ['Service Highlights','A day at JIHAD AUTO SERVICE — facility tour'],
+ ['Customer Testimonials','Customer story: quick repair turnaround'],
+ ['Customer Testimonials','Screenshot repost of 5-star review'],
+ ['Customer Testimonials','Video interview: tricycle fleet owner partner'],
+ ['Behind the Scenes','Mechanics at work — timelapse reel'],
+ ['Behind the Scenes','Tool tour: what each equipment does'],
+ ['Behind the Scenes','Team intro: meet the technicians'],
+ ['Engagement','"Automatic or manual?" — vote in comments'],
+ ['Engagement','Caption this: funniest car problem photo'],
+ ['Engagement','Quiz: Can you guess this engine part?'],
+ ['Seasonal','Rainy season checklist: wipers, brakes, battery']
+];
+function renderIdeas(){document.getElementById('ideaGrid').innerHTML=IDEAS.map((it,i)=>`
+ <div class="idea"><div class="cat">${it[0].toUpperCase()}</div><div class="t">${esc(it[1])}</div>
+ <div class="use" onclick="useIdea(${i})">→ Use this idea</div></div>`).join('')}
+function useIdea(i){const it=IDEAS[i];openContentModal();
+ document.getElementById('cTitle').value=it[1];
+ fillSelect('cPillar',PILLARS,it[0]);toast('Idea loaded — set schedule & details')}
+
+const CAPS=[
+ ['Taglish','Grabe ang init ngayon! 🔥 Habang nasa biyahe ka, kami naman ang bahala sa sasakyan mo. Kung 6 months na ang last change oil mo, dalhan mo na kami! {S} services done right, first time. 🛠️','{H}','💬 PM us or drop by — {L}'],
+ ['Taglish','Alam mo ba kung kailan ang huling brake inspection ng sasakyan mo? Kung "hmm, matagal na" ang sagot mo... pa-check na natin baka umabot sa aksidente. Safety first, lagi! ✅','{H}','📞 Call or message us today — {L}'],
+ ['Filipino','Ang sasakyan mo ay investment. Alagaan natin ito sa pamamagitan ng regular na preventive maintenance. Sa {S}, siguradong handa na ang sasakyan mo sa mahabang biyahe. 🇵🇭🚗','{H}','📤 I-share para sa mga kapwa driver mo!'],
+ ['Filipino','Huwag nang hintayin sumira — magpa-check up na! Comprehensive na ang {S} namin: sasakyan mo, i-check namin from engine to gulong.','{H}','📍 Bisitahin kami: {L}'],
+ ['English','Your car deserves expert care. Our certified technicians handle everything from {S} to complex diagnostics — with honest pricing and no shortcuts.','{H}','📅 Book your slot today — {L}'],
+ ['Promotional','🔥 SPECIAL OFFER ALERT 🔥 Get {S} at a discounted price this week only! Quality service, honest mechanics, fast turnaround. Slots are limited — reserve now!','{H}','⚡ Limited slots — DM us now!'],
+ ['Promotional','Bundle & save! 🛢️✅ Change Oil + Full Vehicle Check-up in one visit. More savings, safer ride. Ask about our package when you book.','{H}','📲 Message us to reserve — {L}'],
+ ['Educational','Did you know? Skipping regular {S} can reduce engine life and cost you 3x more in repairs later. Prevention is always cheaper than repair. 💡','{H}','🔖 Save this post for your next maintenance schedule'],
+ ['Educational','Quick tip: check your tire pressure monthly (including the spare!). Proper inflation = better fuel economy, safer handling, longer tire life.','{H}','🔖 Save & follow for weekly auto tips'],
+ ['Engaging','Be honest: how many km since your last oil change? 😅 Drop your answer below — and if it\'s over 5,000 km, you know where to go. 👀','{H}','👇 Comment your mileage below!'],
+ ['Engaging','POV: Your car starts making that "weird sound" and you pretend everything is fine. 🥲 Don\'t ignore it — early checks save big money.','{H}','💬 Tag a friend who needs to hear this!'],
+ ['Taglish','Friday na naman! ✨ Bago ang biyahe pauwi, siguraduhing handa ang sasakyan mo. Swing by for a quick {S} — sabay tayo, mabilis lang!','{H}','🛠️ Walk-ins welcome — {L}']
+];
+function renderCaptions(){
+ const svc=document.getElementById('capService').value,f=document.getElementById('capFilter').value;
+ let list=CAPS;if(f)list=CAPS.filter(c=>c[0]===f);
+ const H='#JIHADAutoService #AutoRepair #CotabatoCity #CarCarePH #AutoServicePH #MechanicPH';
+ document.getElementById('capGrid').innerHTML=list.map((c,i)=>{
+  const body=c[1].replace(/\{S\}/g,svc||'auto service').replace(/\{L\}/g,DB.settings.loc||'our shop');
+  const tags=c[2].replace('{H}',H);const cta=c[3].replace(/\{L\}/g,DB.settings.loc||'our shop');
+  return `<div class="cap"><div class="cat">${c[0].toUpperCase()}${svc?' · '+svc.toUpperCase():''}</div><p>${esc(body)}\n\n${esc(cta)}</p><div class="tags">${esc(tags)}</div><button class="btn sm" style="margin-top:10px" onclick="copyCap(this)">📋 Copy full caption</button></div>`}).join('')}
+function copyCap(btn){const cap=btn.closest('.cap');const txt=cap.querySelector('p').textContent+'\n\n'+cap.querySelector('.tags').textContent;navigator.clipboard.writeText(txt).then(()=>toast('Caption copied ✓')).catch(()=>toast('Copy failed — select manually'))}
+
+function openPerfModal(){['pTitle','pDate','pReach','pImp','pLikes','pComm','pShares'].forEach(i=>document.getElementById(i).value='');openM('perf')}
+function savePerf(){
+ const t=document.getElementById('pTitle').value.trim();if(!t){toast('Title required');return}
+ DB.perf.push({id:uid(),title:t,date:document.getElementById('pDate').value||today(),
+  reach:+document.getElementById('pReach').value||0,imp:+document.getElementById('pImp').value||0,likes:+document.getElementById('pLikes').value||0,
+  comm:+document.getElementById('pComm').value||0,shares:+document.getElementById('pShares').value||0});
+ save();closeM('perf');toast('Performance recorded ✓');renderPerf();renderDash()}
+function delPerf(id){DB.perf=DB.perf.filter(x=>x.id!==id);save();renderPerf();renderDash()}
+function engRate(p){return p.reach?((p.likes+p.comm+p.shares)/p.reach*100):0}
+function renderPerf(){
+ const sum=k=>DB.perf.reduce((a,p)=>a+p[k],0);
+ document.getElementById('perfKpis').innerHTML=[kpi(DB.perf.length,'POSTS TRACKED',''),kpi(sum('reach').toLocaleString(),'TOTAL REACH','var(--red)'),kpi(sum('likes').toLocaleString(),'TOTAL LIKES','var(--green)'),kpi(engRate({reach:sum('reach'),likes:sum('likes'),comm:sum('comm'),shares:sum('shares')}).toFixed(1)+'%','AVG ENGAGEMENT RATE','var(--blue)')].join('');
+ const sorted=[...DB.perf].sort((a,b)=>engRate(b)-engRate(a));
+ document.getElementById('bestList').innerHTML=sorted.slice(0,5).map((p,i)=>`<div class="stat" style="border-bottom:1px solid var(--line);padding:8px 0"><span>${['🥇','🥈','🥉','4️⃣','5️⃣'][i]} ${esc(p.title)}</span><b>${engRate(p).toFixed(1)}% eng</b></div>`).join('')||'<p style="color:var(--muted);font-size:13px">Record posts to see rankings.</p>';
+ document.querySelector('#perfTbl tbody').innerHTML=DB.perf.map(p=>`<tr><td><b>${esc(p.title)}</b></td><td>${p.date}</td><td>${p.reach.toLocaleString()}</td><td>${p.imp.toLocaleString()}</td><td>${p.likes.toLocaleString()}</td><td>${p.comm}</td><td>${p.shares}</td><td><b style="color:var(--green)">${engRate(p).toFixed(1)}%</b></td><td style="text-align:right"><button class="btn sm" onclick="delPerf(${p.id})">🗑</button></td></tr>`).join('')||'<tr><td colspan="9" style="color:var(--muted)">No records yet.</td></tr>';
+ drawChart()}
+function drawChart(){const cv=document.getElementById('chartPerf');if(!cv)return;const dpr=window.devicePixelRatio||1;cv.width=cv.clientWidth*dpr;cv.height=220*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
+ const W=cv.clientWidth,H=220,pad=34;x.clearRect(0,0,W,H);
+ if(!DB.perf.length){x.fillStyle='#9aa0a8';x.font='13px Segoe UI';x.fillText('Record posts to see the chart.',pad,80);return}
+ const data=[...DB.perf].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(-8);
+ const max=Math.max(...data.map(p=>Math.max(p.reach,(p.likes+p.comm+p.shares)*10)),1);
+ const bw=(W-pad*2)/data.length;
+ data.forEach((p,i)=>{
+  const rh=p.reach/max*(H-60),eh=(p.likes+p.comm+p.shares)*10/max*(H-60);
+  const bx=pad+i*bw+bw*0.2;
+  x.fillStyle='#e01e2b';x.fillRect(bx,H-30-rh,bw*0.35,rh);
+  x.fillStyle='#3b82f6';x.fillRect(bx+bw*0.42,H-30-eh,bw*0.35,eh);
+  x.fillStyle='#9aa0a8';x.font='9px Segoe UI';x.textAlign='center';
+  x.fillText((p.title||'').slice(0,8),bx+bw*0.45,H-16);x.textAlign='left'});
+ x.fillStyle='#e01e2b';x.fillRect(pad,8,10,10);x.fillStyle='#9aa0a8';x.font='11px Segoe UI';x.fillText('Reach',pad+16,17);
+ x.fillStyle='#3b82f6';x.fillRect(pad+70,8,10,10);x.fillStyle='#9aa0a8';x.fillText('Engagements',pad+86,17)}
+
+function openTaskModal(id){const t=id?DB.tasks.find(x=>x.id===id):null;
+ document.getElementById('tmTitle').textContent=id?'✏️ Edit task':'＋ New task';
+ document.getElementById('tTitle').value=t?t.title:'';document.getElementById('tDue').value=t?t.due:'';document.getElementById('tStatus').value=t?t.status:'To Do';
+ document.getElementById('tTitle').dataset.edit=id||'';openM('task')}
+function saveTask(){const t=document.getElementById('tTitle').value.trim();if(!t){toast('Task title required');return}
+ const edit=document.getElementById('tTitle').dataset.edit;
+ const obj={title:t,due:document.getElementById('tDue').value||'',status:document.getElementById('tStatus').value};
+ if(edit){Object.assign(DB.tasks.find(x=>x.id==edit),obj)}else{DB.tasks.push(Object.assign({id:uid()},obj))}
+ save();closeM('task');toast('Task saved ✓');renderTasks();renderDash()}
+function delTask(id){DB.tasks=DB.tasks.filter(t=>t.id!==id);save();renderTasks();renderDash()}
+function cycleTask(id){const t=DB.tasks.find(x=>x.id===id);t.status=t.status==='To Do'?'In Progress':t.status==='In Progress'?'Done':'To Do';save();renderTasks();renderDash()}
+function renderTasks(){
+ const done=DB.tasks.filter(t=>t.status==='Done').length;
+ document.getElementById('taskKpis').innerHTML=[kpi(DB.tasks.length,'TOTAL TASKS',''),kpi(done,'COMPLETED','var(--green)'),kpi(DB.tasks.filter(t=>t.status==='In Progress').length,'IN PROGRESS','var(--blue)'),kpi(DB.tasks.filter(t=>t.status==='To Do').length,'TO DO','var(--amber)')].join('');
+ document.querySelector('#taskTbl tbody').innerHTML=DB.tasks.map(t=>`
+  <tr><td style="width:36px"><input type="checkbox" ${t.status==='Done'?'checked':''} onchange="cycleTask(${t.id})" style="transform:scale(1.3);cursor:pointer"></td>
+  <td style="${t.status==='Done'?'text-decoration:line-through;color:var(--muted)':''}"><b>${esc(t.title)}</b></td>
+  <td>${t.due||'—'}</td><td><span class="pill ${t.status==='Done'?'ready':t.status==='In Progress'?'forapproval':'planned'}">${t.status}</span></td>
+  <td style="text-align:right;white-space:nowrap"><button class="btn sm" onclick="openTaskModal(${t.id})">✏️</button><button class="btn sm" onclick="delTask(${t.id})">🗑</button></td></tr>`).join('')||'<tr><td colspan="5" style="color:var(--muted)">No tasks yet.</td></tr>'}
+
+function openLibModal(id){const a=id?DB.lib.find(x=>x.id===id):null;
+ document.getElementById('lName').value=a?a.name:'';document.getElementById('lCat').value=a?a.cat:'Photo';document.getElementById('lNotes').value=a?a.notes:'';
+ document.getElementById('lName').dataset.edit=id||'';openM('lib')}
+function saveLib(){const n=document.getElementById('lName').value.trim();if(!n){toast('Asset name required');return}
+ const edit=document.getElementById('lName').dataset.edit;
+ if(edit){Object.assign(DB.lib.find(x=>x.id==edit),{name:n,cat:document.getElementById('lCat').value,notes:document.getElementById('lNotes').value})}
+ else DB.lib.push({id:uid(),name:n,cat:document.getElementById('lCat').value,notes:document.getElementById('lNotes').value,date:today()});
+ save();closeM('lib');toast('Asset saved ✓');renderLib()}
+function delLib(id){DB.lib=DB.lib.filter(x=>x.id!==id);save();renderLib()}
+function renderLib(){document.querySelector('#libTbl tbody').innerHTML=DB.lib.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td>${a.cat}</td><td>${esc(a.notes||'—')}</td><td>${a.date}</td><td style="text-align:right"><button class="btn sm" onclick="openLibModal(${a.id})">✏️</button><button class="btn sm" onclick="delLib(${a.id})">🗑</button></td></tr>`).join('')||'<tr><td colspan="5" style="color:var(--muted)">Library is empty.</td></tr>'}
+
+function renderStrategy(){
+ const m=new Date().toLocaleDateString('en-PH',{month:'long',year:'numeric'});document.getElementById('stratMonth').textContent=m;
+ document.getElementById('stGoals').value=DB.strategy.goals||'';document.getElementById('stCampaigns').value=DB.strategy.campaigns||'';document.getElementById('stReview').value=DB.strategy.review||'';
+ document.getElementById('weeklyThemes').innerHTML=(DB.strategy.themes||[]).map((t,i)=>`<div class="stat" style="border-bottom:1px solid var(--line);padding:7px 0"><span>W${i+1} — ${esc(t)}</span><span style="color:var(--red2);cursor:pointer" onclick="delTheme(${i})">Remove</span></div>`).join('')||'<p style="color:var(--muted);font-size:13px">No themes yet.</p>';
+ const cnt={};DB.contents.forEach(c=>cnt[c.pillar]=(cnt[c.pillar]||0)+1);const tot=DB.contents.length||1;
+ document.getElementById('pillarMix').innerHTML=PILLARS.map(p=>{const n=cnt[p]||0;return `<div class="stat"><span>${p}</span><b>${n}</b></div><div class="bar"><i style="width:${n/tot*100}%;background:${n?'var(--red)':'#3a3d44'}"></i></div>`}).join('')}
+function saveStrategy(){DB.strategy.goals=document.getElementById('stGoals').value;DB.strategy.campaigns=document.getElementById('stCampaigns').value;DB.strategy.review=document.getElementById('stReview').value;save()}
+function addTheme(){const v=document.getElementById('wtNew').value.trim();if(!v)return;DB.strategy.themes.push(v);document.getElementById('wtNew').value='';save();renderStrategy();toast('Theme added ✓')}
+function delTheme(i){DB.strategy.themes.splice(i,1);save();renderStrategy()}
+
+function saveSettings(){DB.settings.name=document.getElementById('setName').value||DB.settings.name;DB.settings.tag=document.getElementById('setTag').value;DB.settings.loc=document.getElementById('setLoc').value;save();toast('Settings saved ✓')}
+function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,2)],{type:'application/json'}));a.download='jihad-autoservice-backup.json';a.click();toast('Backup downloaded ✓')}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.contents)throw 0;DB=Object.assign(structuredClone(DEFAULTS),d);save();renderAll();toast('Backup restored ✓')}catch(x){toast('Invalid backup file')}};r.readAsText(f)}
+function resetData(){if(confirm('This deletes ALL data in this browser. Continue?')){localStorage.removeItem(KEY);DB=structuredClone(DEFAULTS);DB.seeded=true;DB.contents=[];DB.tasks=structuredClone(DEFAULTS.tasks);DB.lib=structuredClone(DEFAULTS.lib);DB.perf=[];save();renderAll();toast('Data reset')}}
+
+function doSearch(q){if(q.length<2)return;const hit=DB.contents.filter(c=>(c.title+' '+c.cap).toLowerCase().includes(q.toLowerCase()));if(hit.length){toast('🔍 '+hit.length+' content match(es) — opening Planner');go('planner')}}
+function renderAll(){renderDash();renderPlanner();renderTasks();renderLib();renderPerf();renderStrategy();if(document.getElementById('s-calendar').classList.contains('active'))renderCalendar();if(document.getElementById('s-captions').classList.contains('active'))renderCaptions();if(document.getElementById('s-ideas').classList.contains('active'))renderIdeas()}
+document.getElementById('todayLabel').textContent=new Date().toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});
+document.getElementById('setName').value=DB.settings.name;document.getElementById('setTag').value=DB.settings.tag;document.getElementById('setLoc').value=DB.settings.loc;
+renderAll();
+</script>
+</body>
+</html>

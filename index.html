@@ -114,6 +114,7 @@ body.light .idea .t{color:#141518}
 .app.layout-wide .main{padding:30px 40px}
 .sw{width:34px;height:34px;border-radius:50%;cursor:pointer;border:3px solid transparent;display:inline-block;margin:4px}
 .sw.sel{border-color:var(--ink)}
+#qrBox{background:#fff;display:inline-block;padding:12px;border-radius:12px}
 </style>
 </head>
 <body>
@@ -140,6 +141,7 @@ body.light .idea .t{color:#141518}
     <a data-s="performance" onclick="go('performance')"><span class="ic">📈</span><span class="side-text">Performance</span></a>
     <a data-s="tasks" onclick="go('tasks')"><span class="ic">☑</span><span class="side-text">Tasks</span></a>
     <a data-s="library" onclick="go('library')"><span class="ic">🗂</span><span class="side-text">Library</span></a>
+    <a data-s="bookings" onclick="go('bookings')"><span class="ic">📅</span><span class="side-text">Bookings</span></a>
   </nav>
   <div class="nav-label">STRATEGY</div>
   <nav class="nav">
@@ -172,7 +174,7 @@ body.light .idea .t{color:#141518}
             <button class="btn" onclick="go('ideas')">💡 Ideas</button>
             <button class="btn" onclick="go('captions')">✍️ Captions</button>
             <button class="btn" onclick="go('tasks')">☑ Tasks</button>
-            <button class="btn" onclick="go('performance')">📈 Analytics</button>
+            <button class="btn" onclick="go('bookings')">📅 Bookings</button>
             <button class="btn" onclick="go('strategy')">🎯 Strategy</button>
           </div>
         </div>
@@ -237,6 +239,26 @@ body.light .idea .t{color:#141518}
     <div class="head-row"><h1>TASK MANAGEMENT</h1><button class="btn primary" style="margin-left:auto" onclick="openTaskModal()">＋ New task</button></div>
     <div class="kpis" id="taskKpis"></div>
     <div class="card"><table class="tbl" id="taskTbl"><thead><tr><th></th><th>TASK</th><th>DEADLINE</th><th>STATUS</th><th style="text-align:right">ACTIONS</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="screen" id="s-bookings">
+    <div class="head-row"><h1>BOOKINGS</h1>
+      <button class="btn" onclick="openStaff()">👥 Staff portal</button>
+      <button class="btn" onclick="openQR()">📱 Show booking QR code</button>
+      <button class="btn primary" style="margin-left:auto" onclick="loadCloudBookings()">🔄 Refresh</button>
+    </div>
+    <div class="kpis" id="bkKpis"></div>
+    <div class="card"><h3>LIVE CUSTOMER BOOKINGS (CLOUD)</h3>
+      <table class="tbl" id="bkTbl"><thead><tr><th>CUSTOMER</th><th>SERVICE</th><th>VEHICLE</th><th>SCHEDULE</th><th>STATUS</th><th style="text-align:right">ACTIONS</th></tr></thead><tbody></tbody></table>
+      <p style="font-size:12px;color:var(--muted);margin-top:10px">Bookings from customers (QR scan → booking form) appear here automatically. Click Refresh to sync.</p>
+    </div>
+    <div class="card"><h3>BOOKING FORM LINK (FOR QR CODE / SHARING)</h3>
+      <input id="bkLink" readonly style="width:100%;background:var(--panel2);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--ink);font-size:13px">
+      <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn" onclick="copyBkLink()">📋 Copy link</button>
+        <button class="btn" onclick="openQR()">📱 Show QR code</button>
+      </div>
+    </div>
   </section>
 
   <section class="screen" id="s-library">
@@ -336,6 +358,14 @@ body.light .idea .t{color:#141518}
   <div class="row-end"><button class="btn" onclick="closeM('lib')">Cancel</button><button class="btn primary" onclick="saveLib()">Save</button></div>
 </div></div>
 
+<div class="overlay" id="m-qr" onclick="if(event.target===this)closeM('qr')"><div class="modal" style="text-align:center">
+  <h2>📱 Booking QR Code</h2>
+  <p style="font-size:12.5px;color:var(--muted)">I-print o i-show ito sa shop. Iscscan ng customer → bubukas ang booking form → automatic lalabas dito sa Bookings.</p>
+  <div id="qrBox" style="background:#fff;display:inline-block;padding:14px;border-radius:14px;margin:14px 0"></div>
+  <p style="font-size:12px;color:var(--muted);word-break:break-all" id="qrLink"></p>
+  <div class="row-end" style="justify-content:center"><button class="btn primary" onclick="closeM('qr')">Close</button></div>
+</div></div>
+
 <div class="overlay" id="m-theme" onclick="if(event.target===this)closeM('theme')"><div class="modal">
   <h2>🎨 Customize dashboard</h2>
   <label>Mode</label>
@@ -355,6 +385,7 @@ body.light .idea .t{color:#141518}
 </div></div>
 
 <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script>
 const KEY='jas_dashboard_v1';
 const PILLARS=['Educational','Promotional','Automotive Tips','Service Highlights','Customer Testimonials','Behind the Scenes','Engagement','Seasonal'];
@@ -389,7 +420,7 @@ if(!DB.seeded){DB.seeded=true;
 function go(name){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('s-'+name)?.classList.add('active');
  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('active',a.dataset.s===name));window.scrollTo(0,0);
  if(name==='calendar')renderCalendar();if(name==='planner')renderPlanner();if(name==='ideas')renderIdeas();if(name==='captions')renderCaptions();
- if(name==='performance')renderPerf();if(name==='tasks')renderTasks();if(name==='library')renderLib();if(name==='strategy')renderStrategy();if(name==='dashboard')renderDash()}
+ if(name==='performance')renderPerf();if(name==='tasks')renderTasks();if(name==='library')renderLib();if(name==='strategy')renderStrategy();if(name==='dashboard')renderDash();if(name==='bookings')loadCloudBookings()}
 function openM(id){document.getElementById('m-'+id).classList.add('open')}
 function closeM(id){document.getElementById('m-'+id).classList.remove('open')}
 
@@ -440,7 +471,8 @@ function renderDash(){
  document.getElementById('attention').innerHTML=`
   <div class="stat" style="cursor:pointer" onclick="go('planner')"><span>🔴 Pending approvals</span><b>${pend}</b></div>
   <div class="stat" style="cursor:pointer" onclick="go('tasks')"><span>☑ Open tasks</span><b>${DB.tasks.filter(t=>t.status!=='Done').length}</b></div>
-  <div class="stat" style="cursor:pointer" onclick="go('performance')"><span>📈 Posts to record</span><b>${DB.contents.filter(c=>c.status==='Published'&&!DB.perf.some(p=>p.title===c.title)).length}</b></div>`;
+  <div class="stat" style="cursor:pointer" onclick="go('bookings')"><span>📅 New bookings</span><b id="attBk">…</b></div>`;
+ bkGet().then(list=>{document.getElementById('attBk').textContent=list?list.filter(b=>b.status==='New').length:'?'});
 }
 function kpi(n,l,c){return `<div class="kpi"><div class="n" style="${c?'color:'+c:''}">${n}</div><div class="l">${l}</div></div>`}
 function fmtWhen(w){const d=new Date(w);return isNaN(d)?w:d.toLocaleDateString('en-PH',{month:'short',day:'numeric'})+' · '+d.toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'})}
@@ -642,6 +674,36 @@ function renderAll(){renderDash();renderPlanner();renderTasks();renderLib();rend
 document.getElementById('todayLabel').textContent=new Date().toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});
 document.getElementById('setName').value=DB.settings.name;document.getElementById('setTag').value=DB.settings.tag;document.getElementById('setLoc').value=DB.settings.loc;
 renderAll();
+
+/* ============ CLOUD BOOKINGS + QR ============ */
+const BK_API='https://api.restful-api.dev/objects/ff808181a2289a8e01a26516600217b5';
+let bkList=[];
+async function bkGet(){try{const r=await fetch(BK_API+'?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();return (d&&d.data&&d.data.bookings)||[]}catch(e){return null}}
+async function bkPut(list){const r=await fetch(BK_API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'bookings',data:{bookings:list}})});if(!r.ok)throw new Error('save failed')}
+function bkLink(){return location.href.replace(/index\.html.*/,'')+'book.html'}
+async function loadCloudBookings(){
+ const list=await bkGet();
+ if(list===null){document.querySelector('#bkTbl tbody').innerHTML='<tr><td colspan="6" style="color:var(--red2)">⚠️ Could not reach cloud — check internet.</td></tr>';return}
+ bkList=list;
+ document.getElementById('bkKpis').innerHTML=[kpi(list.length,'TOTAL BOOKINGS',''),kpi(list.filter(b=>b.status==='New').length,'NEW','var(--amber)'),kpi(list.filter(b=>b.status==='Confirmed').length,'CONFIRMED','var(--blue)'),kpi(list.filter(b=>b.status==='Completed').length,'COMPLETED','var(--green)')].join('');
+ const sorted=[...list].sort((a,b)=>(b.id||0)-(a.id||0));
+ document.querySelector('#bkTbl tbody').innerHTML=sorted.length?sorted.map(b=>`
+  <tr><td><b>${esc(b.name)}</b><br><small style="color:var(--muted)">${esc(b.phone)}${b.notes?' · 📝 '+esc(b.notes):''}</small></td>
+  <td>${esc(b.service)}</td><td>${esc(b.vehicle)}</td><td>${esc(b.date)}<br><small style="color:var(--muted)">${esc(b.time)}</small></td>
+  <td><span class="pill ${b.status==='New'?'planned':b.status==='Confirmed'?'forapproval':b.status==='Completed'?'ready':'published'}">${b.status||'New'}</span></td>
+  <td style="text-align:right;white-space:nowrap">
+   <button class="btn sm" onclick="bkSet(${b.id},'Confirmed')">Confirm</button>
+   <button class="btn sm" onclick="bkSet(${b.id},'Completed')">✓ Done</button>
+   <button class="btn sm" onclick="bkSet(${b.id},'Cancelled')">✕</button></td></tr>`).join('')
+  :'<tr><td colspan="6" style="color:var(--muted)">No bookings yet. Share the QR/link — bookings appear here automatically.</td></tr>'}
+async function bkSet(id,status){if(bkList===null)return;const b=bkList.find(x=>x.id===id);if(!b)return;b.status=status;try{await bkPut(bkList);toast('Booking → '+status+' ✓');loadCloudBookings()}catch(e){toast('Save failed — check internet')}}
+function openQR(){const link=bkLink();document.getElementById('bkLink').value=link;
+ document.getElementById('qrBox').innerHTML='';
+ new QRCode(document.getElementById('qrBox'),{text:link,width:190,height:190,correctLevel:QRCode.CorrectLevel.M});
+ document.getElementById('qrLink').textContent=link;openM('qr')}
+function copyBkLink(){document.getElementById('bkLink').value=bkLink();navigator.clipboard.writeText(bkLink()).then(()=>toast('Link copied ✓')).catch(()=>toast('Copy failed'))}
+function openStaff(){window.open(bkLink().replace('book.html','staff.html'),'_blank')}
+document.getElementById('bkLink').value=bkLink();
 
 /* ============ THEME ENGINE ============ */
 const ACCENTS={'Red':'#e01e2b','Orange':'#f97316','Green':'#22c55e','Blue':'#3b82f6','Purple':'#a78bfa','Gold':'#f59e0b'};
